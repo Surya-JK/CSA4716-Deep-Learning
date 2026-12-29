@@ -1,0 +1,121 @@
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# a) Customer-Genre Matrix (6x5)
+CG = np.array([
+    [5, 2, 4, 1, 3],
+    [4, 3, 5, 2, 1],
+    [1, 5, 2, 4, 3],
+    [2, 4, 3, 5, 1],
+    [5, 2, 4, 1, 3],
+    [3, 1, 2, 5, 4]
+])
+
+# Genre-Book Matrix (5x4)
+GB = np.array([
+    [5, 2, 3, 1],
+    [2, 5, 1, 4],
+    [4, 3, 5, 2],
+    [1, 4, 2, 5],
+    [3, 1, 4, 3]
+])
+
+print("Customer-Genre Matrix:")
+print(CG)
+
+print("\nGenre-Book Matrix:")
+print(GB)
+
+# b) Matrix Multiplication
+CB = np.dot(CG, GB)
+
+print("\nCustomer-Book Score Matrix:")
+print(CB)
+
+# Dot Product
+print("\nDot Product:")
+print(np.dot(CG[0], CG[1]))
+
+# Transpose
+print("\nTranspose:")
+print(CG.T)
+
+# Inverse Matrix
+A = np.array([[2, 1], [1, 2]])
+
+print("\nInverse Matrix:")
+print(np.linalg.inv(A))
+
+# Element-wise Addition
+print("\nElement-wise Addition:")
+print(CG + CG)
+
+# Element-wise Multiplication
+print("\nElement-wise Multiplication:")
+print(CG * CG)
+
+# c) Cosine Similarity
+def cosine_similarity(a, b):
+    return np.dot(a, b) / (
+        np.linalg.norm(a) * np.linalg.norm(b)
+    )
+
+similarity = np.zeros((6, 6))
+
+for i in range(6):
+    for j in range(6):
+        similarity[i, j] = cosine_similarity(CG[i], CG[j])
+
+print("\nCosine Similarity Matrix:")
+print(np.round(similarity, 3))
+
+# Find two most similar customers
+similarities = []
+
+for i in range(6):
+    for j in range(i + 1, 6):
+        similarities.append((similarity[i, j], i + 1, j + 1))
+
+similarities.sort(reverse=True)
+
+print("\nTwo Most Similar Customers:")
+print("Customer", similarities[0][1],
+      "and Customer", similarities[0][2])
+
+print("Similarity:", similarities[0][0])
+
+# d) Dense Layer Output (Corrected)
+weights = np.array([
+    [0.2, 0.5, 0.3],
+    [0.4, 0.1, 0.6],
+    [0.3, 0.2, 0.4],
+    [0.5, 0.3, 0.2],
+    [0.2, 0.4, 0.5]
+])
+
+bias = np.array([0.1, 0.2, 0.3])
+
+customer = CG[0]
+
+output = np.dot(customer, weights) + bias
+
+print("\nDense Layer Output:")
+print(output)
+
+# e) Heatmap Visualization
+plt.figure(figsize=(8, 5))
+
+plt.imshow(CB, cmap='viridis', aspect='auto')
+
+plt.colorbar(label='Recommendation Score')
+
+plt.xlabel("Books")
+plt.ylabel("Customers")
+
+plt.xticks(range(4), ['B1', 'B2', 'B3', 'B4'])
+plt.yticks(range(6), ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'])
+
+plt.title("Customer-Book Score Heatmap")
+
+plt.show()
