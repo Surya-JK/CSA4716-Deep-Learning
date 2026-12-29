@@ -1,0 +1,108 @@
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+# a) Generate Patient Dataset
+
+np.random.seed(42)
+
+data = {
+    'Age': np.random.normal(40, 12, 500),
+    'Blood_Pressure': np.random.normal(120, 15, 500),
+    'Glucose': np.random.lognormal(4.5, 0.3, 500),
+    'Cholesterol': np.random.uniform(150, 250, 500),
+    'Temperature': np.random.normal(37, 0.5, 500)
+}
+
+df = pd.DataFrame(data)
+
+print("Patient Dataset:")
+print(df.head())
+
+# b) Calculate Statistical Measures
+
+print("\nMean:")
+print(df.mean())
+
+print("\nMedian:")
+print(df.median())
+
+print("\nVariance:")
+print(df.var())
+
+print("\nStandard Deviation:")
+print(df.std())
+
+print("\nCorrelation Matrix:")
+print(df.corr())
+
+# c) Identify Distributions
+
+print("\nDistribution Analysis:")
+
+for column in df.columns:
+
+    skewness = stats.skew(df[column])
+
+    print("\nAttribute:", column)
+    print("Skewness:", round(skewness, 3))
+
+    if abs(skewness) < 0.5:
+        print("Approximately Symmetrical / Normal-like")
+
+    elif skewness > 0.5:
+        print("Positively Skewed")
+
+    else:
+        print("Negatively Skewed")
+
+# d) Plot Histograms and Density Curves
+
+df.hist(figsize=(10, 8), bins=20, edgecolor='black')
+
+plt.suptitle("Patient Data Histograms")
+plt.tight_layout()
+plt.show()
+
+# Density Curves
+
+plt.figure(figsize=(10, 6))
+
+for column in df.columns:
+    df[column].plot(kind='density', label=column)
+
+plt.title("Density Curves of Patient Attributes")
+plt.xlabel("Values")
+plt.ylabel("Density")
+plt.legend()
+plt.show()
+
+# Box Plots
+
+plt.figure(figsize=(10, 6))
+
+df.plot(kind='box', figsize=(10, 6))
+
+plt.title("Box Plot of Patient Attributes")
+plt.ylabel("Values")
+plt.grid()
+plt.show()
+
+# e) Feature Preparation
+
+print("\nFeature Preparation:")
+
+print("1. Normal distribution: Use standardization.")
+print("2. Uniform distribution: Use scaling.")
+print("3. Skewed distribution: Apply log transformation.")
+print("4. Check outliers using box plots.")
+print("5. Check correlations to identify related features.")
+
+# Standardization
+
+df_scaled = (df - df.mean()) / df.std()
+
+print("\nStandardized Dataset:")
+print(df_scaled.head())
