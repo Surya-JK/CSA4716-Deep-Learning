@@ -1,0 +1,128 @@
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder
+
+# a) Create Loan Applicant Dataset
+
+np.random.seed(42)
+
+n = 300
+
+data = {
+    'Income': np.random.randint(15000, 100000, n),
+    'Credit_Score': np.random.randint(300, 850, n),
+    'Employment_Duration': np.random.randint(0, 20, n),
+    'Existing_Loans': np.random.randint(0, 6, n),
+    'Repayment_History': np.random.choice(
+        ['Good', 'Average', 'Poor'], n
+    ),
+    'Employment_Type': np.random.choice(
+        ['Salaried', 'Self-Employed'], n
+    )
+}
+
+df = pd.DataFrame(data)
+
+# Create target class
+risk = (
+    (df['Income'] < 40000).astype(int) +
+    (df['Credit_Score'] < 550).astype(int) +
+    (df['Employment_Duration'] < 3).astype(int) +
+    (df['Existing_Loans'] > 3).astype(int) +
+    (df['Repayment_History'] == 'Poor').astype(int)
+)
+
+df['Risk'] = np.where(risk >= 3, 'High-Risk', 'Low-Risk')
+
+print("Loan Applicant Dataset:")
+print(df.head())
+
+# b) Calculate Entropy
+
+def entropy(target):
+    values, counts = np.unique(target, return_counts=True)
+    probabilities = counts / counts.sum()
+
+    return -np.sum(probabilities * np.log2(probabilities))
+
+target_entropy = entropy(df['Risk'])
+
+print("\nEntropy of Target Class:")
+print(round(target_entropy, 4))
+
+# c) Calculate Information Gain
+
+def information_gain(data, feature, target):
+
+    total_entropy = entropy(data[target])
+
+    # Divide numerical attributes into 5 groups
+    if pd.api.types.is_numeric_dtype(data[feature]):
+        groups = pd.qcut(
+            data[feature],
+            q=5,
+            duplicates='drop'
+        )
+    else:
+        groups = data[feature]
+
+    weighted_entropy = 0
+
+    for group in groups.unique():
+
+        subset = data[groups == group]
+
+        weight = len(subset) / len(data)
+
+        weighted_entropy += weight * entropy(subset[target])
+
+    return total_entropy - weighted_entropy
+
+
+# Calculate information gain for each attribute
+
+features = [
+    'Income',
+    'Credit_Score',
+    'Employment_Duration',
+    'Existing_Loans',
+    'Repayment_History',
+    'Employment_Type'
+]
+
+gain = {}
+
+for feature in features:
+    gain[feature] = information_gain(df, feature, 'Risk')
+
+print("\nInformation Gain:")
+
+for feature, value in gain.items():
+    print(feature, ":", round(value, 4))
+
+# d) Rank Attributes
+
+ranking = pd.Series(gain).sort_values(ascending=False)
+
+print("\nFeature Ranking:")
+print(ranking)
+
+print("\nMost Informative Feature:")
+print(ranking.index[0])
+
+# e) Visualize Information Gain
+
+plt.figure(figsize=(10, 5))
+
+ranking.plot(kind='bar', color='skyblue', edgecolor='black')
+
+plt.title("Information Gain of Loan Applicant Attributes")
+plt.xlabel("Attributes")
+plt.ylabel("Information Gain")
+plt.xticks(rotation=45)
+plt.grid(axis='y')
+
+plt.tight_layout()
+plt.show()
